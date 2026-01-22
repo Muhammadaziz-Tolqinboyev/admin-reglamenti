@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Reglamenti - Taqdimot</title>
+  <!-- Tailwind CSS ulanishi -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Lucide Icons (Ikonkalar uchun) -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <style>
+    /* Animatsiyalar */
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fade-in {
+      animation: fadeIn 0.5s ease-out forwards;
+    }
+    /* Custom scrollbar */
+    ::-webkit-scrollbar {
+      width: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #f1f5f9; 
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1; 
+      border-radius: 4px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8; 
+    }
+  </style>
+</head>
+<body class="bg-slate-900 min-h-screen flex flex-col items-center justify-center p-2 md:p-6 font-sans select-none">
+  
+  <!-- Asosiy Konteyner -->
+  <div class="relative w-full max-w-6xl aspect-video md:aspect-[16/9] bg-white rounded-2xl shadow-2xl overflow-hidden flex flex-col">
+    
+    <!-- Slayd Kontenti (O'zgaruvchan qism) -->
+    <div id="slide-container" class="flex-grow overflow-y-auto bg-slate-50 relative">
+      <!-- JavaScript orqali to'ldiriladi -->
+    </div>
+    
+    <!-- Footer / Boshqaruv Tugmalari -->
+    <div class="bg-white p-4 px-8 flex justify-between items-center border-t border-slate-200 shadow-[0_-4px_6px_-1px_rgba(0,0,0,0.05)] z-20">
+      
+      <!-- Oldingi tugmasi -->
+      <button id="prev-btn" class="flex items-center space-x-2 px-5 py-2.5 rounded-xl font-bold transition-all duration-200 bg-indigo-600 text-white hover:bg-indigo-700 hover:shadow-lg hover:-translate-y-0.5 disabled:bg-slate-100 disabled:text-slate-400 disabled:cursor-not-allowed disabled:shadow-none disabled:translate-y-0">
+        <i data-lucide="chevron-left" class="w-5 h-5"></i>
+        <span>Oldingi</span>
+      </button>
+      
+      <!-- Progress Bar -->
+      <div class="flex flex-col items-center w-full px-4">
+        <div id="slide-counter" class="text-slate-800 font-bold text-lg mb-2">
+          Slayd 1 / 9
+        </div>
+        <div class="w-full max-w-md h-1.5 bg-slate-200 rounded-full overflow-hidden">
+          <div id="progress-bar" class="h-full bg-indigo-500 transition-all duration-300 ease-out" style="width: 0%"></div>
+        </div>
+      </div>
+      
+      <!-- Keyingi tugmasi -->
+      <button id="next-btn" class="flex items-center space-x-2 px-5 py-2.5 rounded-xl font-bold transition-all duration-200 bg-indigo-600 text-white hover:bg-indigo-700 hover:shadow-lg hover:-translate-y-0.5 disabled:bg-slate-100 disabled:text-slate-400 disabled:cursor-not-allowed disabled:shadow-none disabled:translate-y-0">
+        <span>Keyingi</span>
+        <i data-lucide="chevron-right" class="w-5 h-5"></i>
+      </button>
+    </div>
+  </div>
+  
+  <p class="text-slate-500 mt-6 text-sm font-medium opacity-60">Taqdimotni boshqarish uchun tugmalardan foydalaning</p>
+  
+  <!-- JavaScript Logika -->
+  <script>
+    // Slaydlar ma'lumotlari
+    const slides = [
+    {
+      type: 'title',
+      title: "ADMINISTRATORNING OPERATSION REGLAMENTI",
+      subtitle: "Professional Faoliyat va Ichki Tartib Standartlari",
+      icon: "shield-check",
+      iconColor: "text-blue-600"
+    },
+    {
+      type: 'list',
+      title: "1. REGLAMENT MAQSADI",
+      content: [
+      {
+        title: "Tizimli Boshqaruv",
+        text: "Filialdagi har bir jarayonni (dars, to'lov, xo'jalik) aniq soat va qoidalar asosida nazorat qilish.",
+        icon: "building",
+        color: "text-blue-500"
+      },
+      {
+        title: "Intizom va Sifat",
+        text: "Xodimlar va mijozlar (ota-onalar) o'rtasidagi munosabatlarni professional darajaga olib chiqish.",
+        icon: "check-circle",
+        color: "text-green-500"
+      }
+      ]
+    },
+    {
+      type: 'checklist',
+      title: "2. KUN BOSHLANISHI (CHECKLIST 09:00)",
+      description: "Ish kuni mijoz kelishidan oldin tayyor bo'lishi shart:",
+      items: [
+      "Tashqi ko'rinish: Forma va Bejik taqilganligi",
+      "CRM tizimiga 'Ish boshlandi' belgisini kiritish (Foto/Chek)",
+      "Xona harorati (Qishda issiq, yozda salqin)",
+      "Texnik holat: Wi-Fi, Proyektor, Kompyuterlar",
+      "Gigiyena: Xonalar tozaligi, markerlar, doska, hojatxona",
+      "Kutib olishga tayyorgarlik"
+      ]
+    },
+    {
+      type: 'timeline',
+      title: "3. DARS JARAYONI NAZORATI (09:00 - 13:00)",
+      steps: [
+      { time: "09:00", text: "Mentorlar o'z vaqtida darsni boshlaganini tekshirish" },
+      { time: "09:15", text: "Davomatni olish va CRM ga kiritish" },
+      { time: "10:30", text: "Kelmagan o'quvchilarning ota-onasiga qo'ng'iroq qilish (Sababni aniqlash)" },
+      { time: "12:00", text: "Ota-onalar guruhlariga kirib, javobsiz qolgan xabarlarni tekshirish" }
+      ]
+    },
+    {
+      type: 'comparison',
+      title: "4. TELEGRAM VA MULOQOT MADANIYATI",
+      positive: [
+      "Guruh nomi rasmiy standart bo'yicha",
+      "Xabarlar aniq va qisqa londa",
+      "Salbiy vaziyatlarda bosiqlik",
+      "Faqat ish vaqtida javob berish (shoshilinch bo'lmasa)"
+      ],
+      negative: [
+      "Imlo xatolar bilan yozish",
+      "Ota-ona bilan bahslashish",
+      "Diniy, siyosiy yoki reklama postlari",
+      "Noto'g'ri (noprofessional) stikerlar ishlatish"
+      ]
+    },
+    {
+      type: 'process',
+      title: "5. TO‘LOV UNDIRISH TIZIMI (FUNNEL)",
+      steps: [
+      { day: "10-sana", desc: "Ogohlantirish (60%)", detail: "Yumshoq eslatma yuborish", color: "bg-blue-50 border-blue-400" },
+      { day: "20-sana", desc: "Talab qilish (90%)", detail: "Qat'iyroq eslatma va qo'ng'iroq", color: "bg-yellow-50 border-yellow-400" },
+      { day: "25-sana", desc: "So'nggi muddat", detail: "95% to'lov yopilishi shart", color: "bg-orange-50 border-orange-400" },
+      { day: "30-sana", desc: "FREEZE (Blok)", detail: "O'quvchi darsga kiritilmaydi", color: "bg-red-50 border-red-500" }
+      ]
+    },
+    {
+      type: 'cards',
+      title: "6. OYLIK HISOBOT VA REJALAR",
+      cards: [
+      {
+        head: "Xo'jalik Ta'minoti",
+        list: [
+        "Marker, qog'oz, suv va boshqa xarajatlar ro'yxati",
+        "Buzilgan jihozlar (stul, parta) bo'yicha akt",
+        "Kelasi oy uchun smeta"
+        ]
+      },
+      {
+        head: "Tadbirlar va Yakunlar",
+        list: [
+        "Modul imtihonlari sanasini belgilash",
+        "Sertifikatlar va sovg'alar tayyorlash",
+        "Ochiq darslar jadvalini tuzish"
+        ]
+      }
+      ]
+    },
+    {
+      type: 'grid',
+      title: "7. FAVQULODDA VAZIYATLAR",
+      items: [
+      { icon: "zap", text: "Elektr/Internet o'chganda: Zudlik bilan mobil internet yoki generatorni ishga tushirish" },
+      { icon: "alert-triangle", text: "Konflikt: Ota-ona norozi bo'lsa, 'Eshitish -> Tushunish -> Yechim berish' qoidasi" },
+      { icon: "users", text: "Mentor kelmay qolsa: Zudlik bilan Head Mentor va Rahbarga xabar berish" }
+      ]
+    },
+    {
+      type: 'final',
+      title: "XULOSA VA NATIJA",
+      text: "Tartib — bu shunchaki qoida emas, bu sifat belgisidir. Sizning harakatingiz filialning yuzi hisoblanadi.",
+      icon: "briefcase"
+    }
+    ];
+    
+    let currentSlide = 0;
+    const container = document.getElementById('slide-container');
+    const prevBtn = document.getElementById('prev-btn');
+    const nextBtn = document.getElementById('next-btn');
+    const counter = document.getElementById('slide-counter');
+    const progressBar = document.getElementById('progress-bar');
+    
+    // Slayd render qilish funksiyasi
+    function renderSlide(index) {
+      const slide = slides[index];
+      let htmlContent = '';
+      
+      // Slayd turiga qarab HTML tuzish
+      switch (slide.type) {
+        case 'title':
+        htmlContent = `
+                        <div class="flex flex-col items-center justify-center h-full text-center px-8 bg-gradient-to-br from-indigo-50 to-white animate-fade-in">
+                            <div class="bg-white p-6 rounded-full shadow-xl mb-6">
+                                <i data-lucide="${slide.icon}" class="w-24 h-24 ${slide.iconColor}"></i>
+                            </div>
+                            <h1 class="text-3xl md:text-5xl font-extrabold text-slate-800 mb-4 tracking-tight leading-tight">${slide.title}</h1>
+                            <div class="h-1.5 w-40 bg-indigo-600 mb-6 rounded-full"></div>
+                            <h2 class="text-xl md:text-2xl text-slate-600 font-medium max-w-2xl">${slide.subtitle}</h2>
+                        </div>
+                    `;
+        break;
+        
+        case 'list':
+        const listItems = slide.content.map(item => `
+                        <div class="bg-white p-6 rounded-xl shadow-lg border-l-[6px] border-indigo-500 flex items-start space-x-5 hover:shadow-2xl transition-all duration-300 transform hover:-translate-y-1">
+                            <div class="mt-1 p-2 bg-indigo-50 rounded-lg">
+                                <i data-lucide="${item.icon}" class="w-8 h-8 ${item.color}"></i>
+                            </div>
+                            <div>
+                                <h3 class="text-xl font-bold text-slate-800 mb-2">${item.title}</h3>
+                                <p class="text-slate-600 text-lg leading-relaxed">${item.text}</p>
+                            </div>
+                        </div>
+                    `).join('');
+        htmlContent = `
+                        <div class="flex flex-col h-full justify-center px-8 md:px-16 space-y-8 animate-fade-in py-10">
+                            <h2 class="text-3xl font-bold text-indigo-900 border-b-2 border-indigo-200 pb-4">${slide.title}</h2>
+                            <div class="grid gap-6">${listItems}</div>
+                        </div>
+                    `;
+        break;
+        
+        case 'checklist':
+        const checkItems = slide.items.map(item => `
+                        <div class="flex items-center p-3 bg-white rounded-lg shadow-sm border border-slate-100">
+                            <div class="h-6 w-6 min-w-[1.5rem] rounded border-2 border-indigo-500 flex items-center justify-center mr-4 text-indigo-600">
+                                <i data-lucide="check" class="w-4 h-4"></i>
+                            </div>
+                            <span class="text-lg font-medium text-slate-700">${item}</span>
+                        </div>
+                    `).join('');
+        htmlContent = `
+                        <div class="flex flex-col h-full px-8 md:px-16 pt-8 animate-fade-in pb-10">
+                            <h2 class="text-3xl font-bold text-indigo-900 border-b-2 border-indigo-200 pb-4 mb-2">${slide.title}</h2>
+                            <p class="text-slate-500 mb-6 italic">${slide.description}</p>
+                            <div class="grid gap-3 bg-slate-50 p-6 rounded-2xl shadow-inner border border-slate-200">
+                                ${checkItems}
+                            </div>
+                        </div>
+                    `;
+        break;
+        
+        case 'timeline':
+        const timeSteps = slide.steps.map(step => `
+                        <div class="relative pl-10 group mb-8 last:mb-0">
+                            <div class="absolute -left-[11px] top-1 h-6 w-6 rounded-full bg-white border-4 border-indigo-500 shadow group-hover:bg-indigo-600 transition-colors"></div>
+                            <div class="flex flex-col md:flex-row md:items-center bg-white p-4 rounded-xl shadow-sm border border-slate-100 group-hover:shadow-md transition-shadow">
+                                <span class="inline-block bg-indigo-600 text-white text-sm font-bold px-3 py-1.5 rounded-md mb-2 md:mb-0 md:mr-4 min-w-fit shadow-sm">
+                                    ${step.time}
+                                </span>
+                                <span class="text-lg text-slate-700 font-medium">${step.text}</span>
+                            </div>
+                        </div>
+                    `).join('');
+        htmlContent = `
+                        <div class="flex flex-col h-full px-8 md:px-16 pt-10 animate-fade-in pb-10">
+                            <h2 class="text-3xl font-bold text-indigo-900 border-b-2 border-indigo-200 pb-6 mb-4">${slide.title}</h2>
+                            <div class="relative border-l-[3px] border-indigo-200 ml-4 md:ml-8 py-4">
+                                ${timeSteps}
+                            </div>
+                        </div>
+                    `;
+        break;
+        
+        case 'comparison':
+        const positiveList = slide.positive.map(i => `<li class="flex items-start text-slate-700"><span class="mr-2 text-green-500 font-bold">✓</span> ${i}</li>`).join('');
+        const negativeList = slide.negative.map(i => `<li class="flex items-start text-slate-700"><span class="mr-2 text-red-500 font-bold">✕</span> ${i}</li>`).join('');
+        
+        htmlContent = `
+                        <div class="flex flex-col h-full px-4 md:px-12 pt-8 animate-fade-in pb-10">
+                            <h2 class="text-3xl font-bold text-indigo-900 border-b-2 border-indigo-200 pb-4 mb-6">${slide.title}</h2>
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 h-full">
+                                <div class="bg-green-50 p-6 rounded-2xl border border-green-200 shadow-sm">
+                                    <div class="flex items-center mb-4 text-green-700">
+                                        <i data-lucide="thumbs-up" class="w-7 h-7 mr-2"></i>
+                                        <h3 class="text-xl font-bold">MUMKIN (TO'G'RI)</h3>
+                                    </div>
+                                    <ul class="space-y-3">${positiveList}</ul>
+                                </div>
+                                <div class="bg-red-50 p-6 rounded-2xl border border-red-200 shadow-sm">
+                                    <div class="flex items-center mb-4 text-red-700">
+                                        <i data-lucide="thumbs-down" class="w-7 h-7 mr-2"></i>
+                                        <h3 class="text-xl font-bold">MUMKIN EMAS</h3>
+                                    </div>
+                                    <ul class="space-y-3">${negativeList}</ul>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+        break;
+        
+        case 'process':
+        const processSteps = slide.steps.map((step, idx) => `
+                        <div class="relative p-5 rounded-xl border-b-4 shadow-lg flex flex-col items-center text-center ${step.color} h-full transition-transform hover:-translate-y-2">
+                            <div class="text-3xl font-black text-slate-800 mb-1">${step.day}</div>
+                            <div class="text-sm font-bold text-slate-500 uppercase tracking-wide mb-3">${step.desc}</div>
+                            <div class="h-px w-full bg-black/5 my-2"></div>
+                            <p class="text-md font-medium text-slate-700">${step.detail}</p>
+                            ${idx < slide.steps.length - 1 ? '<div class="hidden lg:block absolute -right-6 top-1/2 z-10 text-slate-300 transform -translate-y-1/2"><i data-lucide="chevron-right" class="w-10 h-10"></i></div>' : ''}
+                        </div>
+                    `).join('');
+        htmlContent = `
+                         <div class="flex flex-col h-full justify-center px-8 md:px-16 animate-fade-in py-10">
+                            <h2 class="text-3xl font-bold text-indigo-900 border-b-2 border-indigo-200 pb-6 mb-8">${slide.title}</h2>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 lg:gap-8">
+                                ${processSteps}
+                            </div>
+                         </div>
+                    `;
+        break;
+        
+        case 'cards':
+        const cardsHtml = slide.cards.map(card => `
+                        <div class="bg-white rounded-2xl shadow-xl overflow-hidden border border-slate-200 group">
+                            <div class="bg-indigo-600 p-4 text-white text-xl font-bold text-center uppercase tracking-wider group-hover:bg-indigo-700 transition-colors">
+                                ${card.head}
+                            </div>
+                            <ul class="p-6 space-y-4">
+                                ${card.list.map(li => `<li class="flex items-start"><i data-lucide="check-circle" class="w-5 h-5 text-indigo-500 mr-3 mt-1 flex-shrink-0"></i><span class="text-slate-700 font-medium">${li}</span></li>`).join('')}
+                            </ul>
+                        </div>
+                    `).join('');
+        htmlContent = `
+                        <div class="flex flex-col h-full justify-center px-8 md:px-16 animate-fade-in py-10">
+                            <h2 class="text-3xl font-bold text-indigo-900 border-b-2 border-indigo-200 pb-6 mb-8">${slide.title}</h2>
+                            <div class="grid md:grid-cols-2 gap-8">${cardsHtml}</div>
+                        </div>
+                    `;
+        break;
+        
+        case 'grid':
+        const gridItems = slide.items.map(item => `
+                        <div class="bg-white p-6 rounded-xl border border-slate-200 shadow-lg flex flex-col items-center text-center hover:scale-105 transition-transform duration-300">
+                            <div class="p-4 bg-indigo-100 rounded-full text-indigo-600 mb-4 shadow-inner">
+                                <i data-lucide="${item.icon}" class="w-9 h-9"></i>
+                            </div>
+                            <p class="text-md font-semibold text-slate-700 leading-snug">${item.text}</p>
+                        </div>
+                    `).join('');
+        htmlContent = `
+                        <div class="flex flex-col h-full px-8 md:px-16 pt-10 animate-fade-in pb-10">
+                            <h2 class="text-3xl font-bold text-indigo-900 border-b-2 border-indigo-200 pb-6 mb-8">${slide.title}</h2>
+                            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">${gridItems}</div>
+                        </div>
+                    `;
+        break;
+        
+        case 'final':
+        htmlContent = `
+                        <div class="flex flex-col items-center justify-center h-full text-center px-8 bg-indigo-700 text-white relative overflow-hidden animate-fade-in">
+                            <div class="absolute top-0 left-0 w-full h-full opacity-10 bg-[url('https://www.transparenttextures.com/patterns/cubes.png')]"></div>
+                            <div class="relative z-10 flex flex-col items-center">
+                                <div class="bg-white/20 p-6 rounded-full mb-8 backdrop-blur-sm animate-pulse">
+                                    <i data-lucide="${slide.icon}" class="w-16 h-16 text-white"></i>
+                                </div>
+                                <h1 class="text-4xl md:text-6xl font-black mb-8 tracking-tight">E'TIBOR UCHUN RAHMAT!</h1>
+                                <p class="text-xl md:text-2xl max-w-3xl leading-relaxed font-light opacity-95 border-l-4 border-yellow-400 pl-6 text-left">
+                                    ${slide.text}
+                                </p>
+                                <div class="mt-12 text-indigo-200 text-sm font-mono">
+                                    Professional Admin Reglamenti v2.0
+                                </div>
+                            </div>
+                        </div>
+                    `;
+        break;
+      }
+      
+      container.innerHTML = htmlContent;
+      // Ikonkalarni yangilash (Lucide)
+      lucide.createIcons();
+      
+      // Footer update
+      updateControls();
+    }
+    
+    // Kontrollerni yangilash
+    function updateControls() {
+      counter.innerText = `Slayd ${currentSlide + 1} / ${slides.length}`;
+      const progress = ((currentSlide + 1) / slides.length) * 100;
+      progressBar.style.width = `${progress}%`;
+      
+      prevBtn.disabled = currentSlide === 0;
+      nextBtn.disabled = currentSlide === slides.length - 1;
+    }
+    
+    // Tugma hodisalari
+    prevBtn.addEventListener('click', () => {
+      if (currentSlide > 0) {
+        currentSlide--;
+        renderSlide(currentSlide);
+      }
+    });
+    
+    nextBtn.addEventListener('click', () => {
+      if (currentSlide < slides.length - 1) {
+        currentSlide++;
+        renderSlide(currentSlide);
+      }
+    });
+    
+    // Klaviatura orqali boshqarish
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight' || e.key === 'Space') {
+        if (currentSlide < slides.length - 1) {
+          currentSlide++;
+          renderSlide(currentSlide);
+        }
+      } else if (e.key === 'ArrowLeft') {
+        if (currentSlide > 0) {
+          currentSlide--;
+          renderSlide(currentSlide);
+        }
+      }
+    });
+    
+    // Birinchi slaydni ishga tushirish
+    renderSlide(currentSlide);
+    
+  </script>
+</body>
+</html>
